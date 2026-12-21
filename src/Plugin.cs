@@ -9,7 +9,7 @@ using SlShared.ItemPool;
 
 namespace ItemTotals
 {
-    [BepInPlugin(PluginGuid, "Item Totals", "1.1.0")]
+    [BepInPlugin(PluginGuid, "Item Totals", "1.1.1")]
     [BepInProcess("SurvivalLog.exe")]
     public sealed class Plugin : BasePlugin
     {

@@ -6,9 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-22
+
 ### Fixed
 
 - The tooltip of an offered row in the trade window shows `Usable at home: 0` again for an item that you do not have at home. Game 1.1.21271 places that tooltip next to the row, and the line no longer showed there.
+- The count follows a pickup into a stack that you already carry. Since the Survival Log 1.2 update the line kept the count from before the pickup until the next other item change.
 
 ## [1.1.0] - 2026-10-23
 
