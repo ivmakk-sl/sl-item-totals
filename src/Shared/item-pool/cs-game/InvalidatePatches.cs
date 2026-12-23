@@ -1,7 +1,8 @@
+// Library copy of shared/item-pool 1.0.1. Do not edit: see src/Shared/item-pool/VERSION.
 using GameCore.HotUpdate.Battle.Logic;
 using HarmonyLib;
 
-namespace ItemTotals.Totals
+namespace SlShared.ItemPool
 {
     // Every change of the per-owner item cache of the game reaches one of the methods below, and the pool read goes
     // to that same cache. So an item that enters it, leaves it, or changes its count in place cannot miss the dirty
@@ -18,6 +19,9 @@ namespace ItemTotals.Totals
     //
     // - AddItemToOwnerCache: an item enters a container, so a gain and the second half of a move.
     // - IncreaseItemCount: a stack grows in place.
+    // - UpdateOwnerBagWeight: a stack grows in place on a pickup. From game 1.2.24613, ItemManager.TryAddItemToBag fills
+    //   the stacks that are there itself (ItemCount += n), with no IncreaseItemCount, then calls this method with the
+    //   owner and the count added. Its other callers add or take an item that the hooks here see already.
     // - DetachItemFromOwnerCaches: an item leaves every container. Its callers are RemoveItem, ForceRemoveItem, and
     //   CostItem, so it carries a removal and a use that takes the whole stack.
     // - CostItem: a use, whether it takes the whole stack or part of it. This is the one the player sees when a
@@ -36,8 +40,9 @@ namespace ItemTotals.Totals
     // with no error and never run. Not ItemManager.OnMoveItem either: a plain move goes through the cache add, and a smart drop
     // through the syncs above.
     //
-    // All but CostItem are private, which Harmony patches, and each one is attached on its own in Plugin.Load, so a
-    // method missing after a game update turns off only its own hook and the log names it.
+    // All but CostItem are private, which Harmony patches, and each mod attaches each one on its own in its Load
+    // (ItemPool.PatchTypes), so a method missing after a game update turns off only its own hook in that mod and the
+    // log names it.
 
     [HarmonyPatch(typeof(ItemManager), "AddItemToOwnerCache")]
     internal static class InvalidateOnAddToOwnerCache
@@ -45,7 +50,7 @@ namespace ItemTotals.Totals
         [HarmonyPostfix]
         private static void Postfix(long ownerId, ItemData item)
         {
-            Store.MarkDirty("AddItemToOwnerCache", item, ownerId);
+            ItemPool.MarkDirty("AddItemToOwnerCache", item, ownerId);
         }
     }
 
@@ -55,7 +60,17 @@ namespace ItemTotals.Totals
         [HarmonyPostfix]
         private static void Postfix(ItemData item, int delta)
         {
-            Store.MarkDirty("IncreaseItemCount +" + delta, item, item == null ? 0 : item.OwnerId);
+            ItemPool.MarkDirty("IncreaseItemCount +" + delta, item, item == null ? 0 : item.OwnerId);
+        }
+    }
+
+    [HarmonyPatch(typeof(ItemManager), "UpdateOwnerBagWeight")]
+    internal static class InvalidateOnUpdateOwnerBagWeight
+    {
+        [HarmonyPostfix]
+        private static void Postfix(long ownerId, int itemCount)
+        {
+            ItemPool.MarkDirty("UpdateOwnerBagWeight " + itemCount, null, ownerId);
         }
     }
 
@@ -65,7 +80,7 @@ namespace ItemTotals.Totals
         [HarmonyPostfix]
         private static void Postfix(ItemData itemData, long expectedOwnerId)
         {
-            Store.MarkDirty("DetachItemFromOwnerCaches", itemData, expectedOwnerId);
+            ItemPool.MarkDirty("DetachItemFromOwnerCaches", itemData, expectedOwnerId);
         }
     }
 
@@ -75,7 +90,7 @@ namespace ItemTotals.Totals
         [HarmonyPostfix]
         private static void Postfix(long ownerId, long itemId, int count)
         {
-            Store.MarkDirty("CostItem -" + count, null, ownerId, itemId);
+            ItemPool.MarkDirty("CostItem -" + count, null, ownerId, itemId);
         }
     }
 
@@ -85,7 +100,7 @@ namespace ItemTotals.Totals
         [HarmonyPostfix]
         private static void Postfix(long fromOwnerId, long toOwnerId)
         {
-            Store.MarkDirty("SyncBothBags to=" + toOwnerId, null, fromOwnerId);
+            ItemPool.MarkDirty("SyncBothBags to=" + toOwnerId, null, fromOwnerId);
         }
     }
 
@@ -95,7 +110,7 @@ namespace ItemTotals.Totals
         [HarmonyPostfix]
         private static void Postfix(long ownerId)
         {
-            Store.MarkDirty("SyncSingleBag", null, ownerId);
+            ItemPool.MarkDirty("SyncSingleBag", null, ownerId);
         }
     }
 }

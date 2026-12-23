@@ -1,3 +1,7 @@
+v1.1.1 - 2026-12-23
+Fixed: The tooltip of an offered row in the trade window shows "Usable at home: 0" again for an item that you do not have at home.
+Fixed: The count updates when you pick up an item into a stack that you already carry.
+
 v1.1.0 - 2026-10-23
 Changed: The line now reads "Usable at home: N", the same as the game's own line.
 Changed: Counts what the game counts: a Brewing Barrel, a locked bag, a shredder hopper, a compressor bin, and a dye vat are left out, as in the game.
