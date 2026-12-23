@@ -32,7 +32,7 @@ Delete `ItemTotals.dll` from the `BepInEx\plugins` folder.
 
 ## Troubleshooting
 
-Tested on Survival Log 1.2.24613 (Steam build `27567359`) with BepInEx `6.0.0-be.788`.
+Tested on Survival Log 1.2.24806 (Steam build `27596300`) with BepInEx `6.0.0-be.788`.
 
 If a total is missing, check `BepInEx\LogOutput.log` for `Item Totals loaded.` and any warnings or errors. There are no player settings; `Verbose` in `BepInEx\config\com.ivmakk.survivallog.itemtotals.cfg` is for troubleshooting only.
 
